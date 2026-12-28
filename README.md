@@ -1,19 +1,29 @@
-# পাঠক — TXT Reader
+# ReadX Reader — Phase 1
 
-একটি সাধারণ, মোবাইল-ফ্রেন্ডলি, browser-based TXT reader। এটি কোনো নির্দিষ্ট বইয়ের জন্য তৈরি নয়; ব্যবহারকারী নিজের TXT ফাইল নির্বাচন করে পড়বেন।
+A mobile-first browser reader starter built with HTML, CSS, JavaScript and Vite.
 
-## ফিচার
-- লোকাল TXT ফাইল ওপেন (সার্ভারে আপলোড হয় না)
-- চীনা `第01章`, বাংলা `অধ্যায় ১`, ইংরেজি `Chapter 1` ধরনের শিরোনাম শনাক্তের চেষ্টা
-- অধ্যায়/অংশের তালিকা ও সার্চ
-- আগের/পরের অধ্যায়
-- ফন্ট ছোট-বড় ও ডার্ক মোড
-- সর্বশেষ পড়ার অবস্থান ব্রাউজারে সংরক্ষণ
+## Requirements
+- Node.js 20.19+ or 22.12+
+- npm
 
-## চালানো
-`index.html` ফাইলটি ব্রাউজারে খুলুন। GitHub Pages-এ প্রকাশ করতে repository root-এ এই ফাইলগুলো আপলোড করুন এবং Settings → Pages থেকে Deploy from a branch নির্বাচন করুন।
+## Run locally
+```bash
+npm install
+npm run dev
+```
+Open the local URL printed by Vite. On a phone, use the network URL while both devices are on the same network.
 
-## নোট
-- UTF-8 TXT সবচেয়ে ভালো কাজ করবে।
-- শিরোনাম শনাক্ত না হলে ফাইলটি একটি সম্পূর্ণ অংশ হিসেবে দেখাবে।
-- কোনো TXT ফাইল স্বয়ংক্রিয়ভাবে GitHub/Gist-এ আপলোড করা হয় না।
+## Phase 1 support
+- TXT, MD, Markdown, HTML, HTM, CSV, JSON, XML and RTF: text preview
+- Dark/light theme
+- Reader font size controls
+- Local file processing in the browser; files are not uploaded
+
+## Planned phases
+- Phase 2: PDF rendering with PDF.js
+- Phase 3: EPUB reader and table of contents
+- Phase 4: DOCX and richer RTF support
+- Phase 5: library, bookmarks, reading progress, search and PWA/offline support
+
+## Important
+PDF, EPUB and DOCX are displayed as planned formats in the interface but are not yet parsed in Phase 1.

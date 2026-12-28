@@ -1,69 +1,72 @@
 <!doctype html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>পাঠক — TXT Reader</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <meta name="description" content="ReadX — আপনার ব্যক্তিগত অফলাইন ডকুমেন্ট ও ই-বুক রিডার।" />
+  <title>ReadX Reader</title>
+  <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="হোম">পাঠক<span>.</span></a>
-    <div class="top-actions">
-      <button id="fontDown" class="icon-btn" title="লেখা ছোট">A−</button>
-      <button id="fontUp" class="icon-btn" title="লেখা বড়">A+</button>
-      <button id="themeBtn" class="icon-btn" title="থিম পরিবর্তন">◐</button>
-    </div>
-  </header>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="ReadX Home"><span class="brand-mark">R</span><span>Read<span class="brand-accent">X</span></span></a>
+      <div class="top-actions">
+        <button id="themeToggle" class="icon-btn" title="থিম পরিবর্তন" aria-label="থিম পরিবর্তন">☾</button>
+        <button id="openFileBtn" class="primary-btn">＋ ফাইল খুলুন</button>
+        <input id="fileInput" type="file" hidden multiple accept=".txt,.md,.markdown,.html,.htm,.pdf,.epub,.docx,.rtf,.json,.xml,.csv" />
+      </div>
+    </header>
 
-  <main class="layout">
-    <aside class="sidebar" id="sidebar">
-      <div class="side-head">
-        <div>
-          <div class="eyebrow">আপনার লাইব্রেরি</div>
-          <h2 id="bookTitle">কোনো বই খোলা নেই</h2>
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">YOUR PERSONAL READING SPACE</p>
+          <h1>সব বই, এক জায়গায়।</h1>
+          <p class="hero-sub">আপনার ডিভাইসের ডকুমেন্ট ও ই-বুক খুলুন, পড়ুন—নিজের মতো করে।</p>
+          <button id="heroOpenBtn" class="primary-btn large">ফাইল নির্বাচন করুন <span>→</span></button>
+          <p class="privacy-note">🔒 ফাইল আপনার ব্রাউজারেই খোলা হবে। সার্ভারে আপলোড করা হয় না।</p>
         </div>
-        <button id="closeSidebar" class="icon-btn mobile-only" aria-label="বন্ধ করুন">×</button>
-      </div>
-      <label class="upload-btn" for="fileInput">＋ TXT ফাইল খুলুন</label>
-      <input id="fileInput" type="file" accept=".txt,text/plain">
-      <div class="book-meta" id="bookMeta">একটি UTF-8 TXT ফাইল নির্বাচন করুন। ফাইলটি শুধু আপনার ব্রাউজারেই পড়া হবে।</div>
-      <div class="chapter-tools">
-        <input id="chapterSearch" type="search" placeholder="অধ্যায় খুঁজুন…" aria-label="অধ্যায় খুঁজুন">
-      </div>
-      <nav id="chapterList" class="chapter-list" aria-label="অধ্যায় তালিকা"></nav>
-    </aside>
+        <div class="hero-art" aria-hidden="true">
+          <div class="book book-back"></div><div class="book book-mid"></div>
+          <div class="book book-front"><span>ReadX</span><i>READ ANYTHING</i></div>
+          <div class="orb"></div>
+        </div>
+      </section>
 
-    <section class="reader">
-      <div class="reader-toolbar">
-        <button id="menuBtn" class="icon-btn mobile-only" aria-label="অধ্যায় তালিকা">☰</button>
-        <div class="crumb" id="chapterCount">TXT Reader</div>
-        <div class="toolbar-right">
-          <button id="prevBtn" class="small-btn" disabled>← আগের</button>
-          <button id="nextBtn" class="small-btn" disabled>পরের →</button>
+      <section class="formats">
+        <div class="section-heading"><div><p class="eyebrow">SUPPORTED FORMATS</p><h2>আপনার ফাইলের ধরন</h2></div><span class="muted">আরও ফরম্যাট ধাপে ধাপে যুক্ত হবে</span></div>
+        <div class="format-grid">
+          <div class="format-card"><b class="format-icon pdf">PDF</b><span>PDF</span><small>ডকুমেন্ট</small></div>
+          <div class="format-card"><b class="format-icon epub">EPUB</b><span>EPUB</span><small>ই-বুক</small></div>
+          <div class="format-card"><b class="format-icon txt">TXT</b><span>TXT</span><small>টেক্সট</small></div>
+          <div class="format-card"><b class="format-icon doc">DOCX</b><span>DOCX</span><small>Word</small></div>
+          <div class="format-card"><b class="format-icon web">HTML</b><span>HTML</span><small>ওয়েব ডকুমেন্ট</small></div>
+          <div class="format-card"><b class="format-icon md">MD</b><span>Markdown</span><small>নোট ও লেখা</small></div>
         </div>
-      </div>
-      <div id="welcome" class="welcome">
-        <div class="welcome-icon">📖</div>
-        <h1>আপনার বই পড়া শুরু করুন</h1>
-        <p>একটি TXT ফাইল খুলুন। অধ্যায়ের শিরোনাম স্বয়ংক্রিয়ভাবে শনাক্ত করার চেষ্টা করা হবে।</p>
-        <label class="upload-btn large" for="fileInput">TXT ফাইল নির্বাচন করুন</label>
-        <p class="hint">সমর্থিত: UTF-8 TXT · কোনো ফাইল সার্ভারে আপলোড হয় না</p>
-      </div>
-      <article id="content" class="content" hidden>
-        <div class="chapter-kicker" id="chapterKicker"></div>
-        <h1 id="chapterTitle"></h1>
-        <div id="chapterBody" class="chapter-body"></div>
-        <div class="bottom-nav">
-          <button id="prevBottom" class="small-btn" disabled>← আগের অধ্যায়</button>
-          <button id="nextBottom" class="small-btn" disabled>পরের অধ্যায় →</button>
-        </div>
-      </article>
-    </section>
-  </main>
+      </section>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+      <section id="readerSection" class="reader-section hidden">
+        <div class="reader-toolbar">
+          <div><p class="eyebrow">NOW READING</p><h2 id="documentTitle">ডকুমেন্ট</h2></div>
+          <div class="reader-controls">
+            <button id="fontDown" class="icon-btn" title="লেখা ছোট">A−</button>
+            <button id="fontUp" class="icon-btn" title="লেখা বড়">A+</button>
+            <button id="closeReader" class="icon-btn" title="বন্ধ করুন">✕</button>
+          </div>
+        </div>
+        <div id="readerContent" class="reader-content" tabindex="0"></div>
+      </section>
+
+      <section class="empty-state" id="emptyState">
+        <div class="empty-icon">▤</div><h3>এখনও কোনো ফাইল খোলা হয়নি</h3>
+        <p>শুরু করতে উপরের “ফাইল খুলুন” বাটনে চাপ দিন।</p>
+      </section>
+    </main>
+    <footer><span>ReadX Reader <span class="muted">· Phase 1</span></span><span class="muted">Made for focused reading</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
