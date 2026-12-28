@@ -41,6 +41,56 @@
       <button id="decryptButton">Decrypt & Download</button>
       <p id="decryptStatus" class="status" aria-live="polite"></p>
     </section>
+    
+    <section class="panel">
+      <h2>Open Novel from GitHub Gist</h2>
+    
+      <label for="gistUrl">GitHub Gist URL</label>
+      <input
+        type="url"
+        id="gistUrl"
+        placeholder="https://gist.github.com/username/id"
+      >
+    
+      <label for="gistPassword">Novel Password</label>
+      <input
+        type="password"
+        id="gistPassword"
+        placeholder="Enter decryption password"
+      >
+    
+      <button id="openGistButton">Load & Decrypt Novel</button>
+    
+      <p id="gistStatus" class="status" aria-live="polite"></p>
+    </section>
+
+    <section id="readerSection" class="panel reader-panel" hidden>
+      <div class="reader-header">
+        <div>
+          <span class="reader-label">PRIVATE LIBRARY</span>
+          <h2 id="readerTitle">Your Novel</h2>
+        </div>
+        <button id="closeReader" class="small-button">Close</button>
+      </div>
+    
+      <div class="reader-toolbar">
+        <button id="decreaseFont" class="tool-button">A−</button>
+        <button id="increaseFont" class="tool-button">A+</button>
+        <button id="toggleTheme" class="tool-button">☀ / ☾</button>
+        <button id="fullscreenReader" class="tool-button">⛶</button>
+      </div>
+    
+      <div class="reading-progress">
+        <div id="readingProgressBar"></div>
+      </div>
+    
+      <article id="novelContent" class="novel-content"></article>
+    
+      <div class="reader-footer">
+        <span id="readingPercentage">0% read</span>
+        <span>Private Reading Session</span>
+      </div>
+    </section>
 
     <footer>
       <p>🔒 Encryption and decryption happen locally in your browser.</p>
@@ -54,6 +104,7 @@
       decryptFile,
       downloadBlob
     } from "./assets/js/crypto.js";
+    import { fetchGistFile } from "./assets/js/gist.js";
 
     const $ = (id) => document.getElementById(id);
 
@@ -124,6 +175,114 @@
         button.disabled = false;
       }
     });
+
+        
+    const reader = $("readerSection");
+    const novelContent = $("novelContent");
+    
+    let currentFontSize = 19;
+    
+    $("openGistButton").addEventListener("click", async () => {
+      const url = $("gistUrl").value.trim();
+      const password = $("gistPassword").value;
+      const status = $("gistStatus");
+      const button = $("openGistButton");
+    
+      if (!url || !password) {
+        status.textContent = "Enter Gist URL and password.";
+        status.className = "status error";
+        return;
+      }
+    
+      button.disabled = true;
+      status.textContent = "Loading encrypted novel...";
+      status.className = "status";
+    
+      try {
+        const result = await fetchGistFile(url);
+    
+        status.textContent = "Decrypting novel...";
+    
+        const decrypted = await decryptFile(result.blob, password);
+    
+        if (!result.filename.toLowerCase().endsWith(".txt.pnr")) {
+          throw new Error("This reader currently supports encrypted TXT novels only.");
+        }
+    
+        const text = await decrypted.text();
+    
+        if (text.includes("\u0000")) {
+          throw new Error("The decrypted file is not valid text.");
+        }
+    
+        novelContent.textContent = text;
+    
+        $("readerTitle").textContent =
+          result.filename.replace(/\.pnr$/i, "");
+    
+        reader.hidden = false;
+        reader.scrollIntoView({ behavior: "smooth" });
+    
+        $("readingProgressBar").style.width = "0%";
+        $("readingPercentage").textContent = "0% read";
+    
+        status.textContent = "Novel unlocked successfully!";
+        status.className = "status success";
+    
+        $("gistPassword").value = "";
+    
+      } catch (error) {
+        status.textContent = error.message || "Unable to open novel.";
+        status.className = "status error";
+      } finally {
+        button.disabled = false;
+      }
+    });
+    
+    $("increaseFont").addEventListener("click", () => {
+      currentFontSize = Math.min(32, currentFontSize + 1);
+      novelContent.style.fontSize = `${currentFontSize}px`;
+    });
+    
+    $("decreaseFont").addEventListener("click", () => {
+      currentFontSize = Math.max(13, currentFontSize - 1);
+      novelContent.style.fontSize = `${currentFontSize}px`;
+    });
+    
+    $("toggleTheme").addEventListener("click", () => {
+      reader.classList.toggle("reading-dark");
+    });
+    
+    $("closeReader").addEventListener("click", () => {
+      reader.hidden = true;
+      novelContent.textContent = "";
+    });
+    
+    $("fullscreenReader").addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await reader.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch {
+        alert("Fullscreen is not available in this browser.");
+      }
+    });
+    
+    novelContent.addEventListener("scroll", () => {
+      const maxScroll =
+        novelContent.scrollHeight - novelContent.clientHeight;
+    
+      const percentage = maxScroll > 0
+        ? Math.round((novelContent.scrollTop / maxScroll) * 100)
+        : 100;
+    
+      $("readingProgressBar").style.width = `${percentage}%`;
+      $("readingPercentage").textContent = `${percentage}% read`;
+    });
+
+
   </script>
 </body>
 </html>
