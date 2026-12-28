@@ -35,22 +35,19 @@ export async function fetchGistFile(gistUrl) {
   );
 
   if (!response.ok) {
-    if (response.status === 404) {
-      throw new Error("Gist not found or unavailable.");
-    }
-
     throw new Error(`GitHub API error: ${response.status}`);
   }
 
   const gist = await response.json();
+
   const files = Object.values(gist.files || {});
 
-  const encryptedFile = files.find(
-    file => file.filename.endsWith(".pnr")
+  const encryptedFile = files.find(file =>
+    file.filename.toLowerCase().endsWith(".pnr")
   );
 
   if (!encryptedFile || !encryptedFile.raw_url) {
-    throw new Error("No .pnr encrypted file found in this Gist.");
+    throw new Error("No encrypted .pnr file found.");
   }
 
   const fileResponse = await fetch(encryptedFile.raw_url);
@@ -59,7 +56,27 @@ export async function fetchGistFile(gistUrl) {
     throw new Error("Could not download encrypted file.");
   }
 
-  const blob = await fileResponse.blob();
+  // Gist content is Base64 text
+  const base64Text = (await fileResponse.text()).replace(/\s/g, "");
+
+  let binary;
+
+  try {
+    binary = atob(base64Text);
+  } catch {
+    throw new Error("Invalid Base64 encrypted file.");
+  }
+
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  const blob = new Blob(
+    [bytes],
+    { type: "application/octet-stream" }
+  );
 
   return {
     blob,
@@ -67,5 +84,3 @@ export async function fetchGistFile(gistUrl) {
     description: gist.description || ""
   };
 }
-
-
