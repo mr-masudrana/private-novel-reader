@@ -1,289 +1,69 @@
-
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111827">
-  <title>Private Novel Reader</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>পাঠক — TXT Reader</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="container">
-    <header>
-      <div class="logo">🔐</div>
-      <h1>Private Novel Reader</h1>
-      <p>Secure file encryption and decryption</p>
-    </header>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="হোম">পাঠক<span>.</span></a>
+    <div class="top-actions">
+      <button id="fontDown" class="icon-btn" title="লেখা ছোট">A−</button>
+      <button id="fontUp" class="icon-btn" title="লেখা বড়">A+</button>
+      <button id="themeBtn" class="icon-btn" title="থিম পরিবর্তন">◐</button>
+    </div>
+  </header>
 
-    <section class="panel">
-      <h2>Encrypt File</h2>
-      <label for="encryptFile">Select original file</label>
-      <input type="file" id="encryptFile">
-
-      <label for="encryptPassword">Encryption Password</label>
-      <input type="password" id="encryptPassword"
-        placeholder="Enter a strong password">
-
-      <button id="encryptButton">Encrypt & Download</button>
-      <p id="encryptStatus" class="status" aria-live="polite"></p>
-    </section>
-
-    <section class="panel">
-      <h2>Decrypt File</h2>
-      <label for="decryptFile">Select encrypted file</label>
-      <input type="file" id="decryptFile" accept=".pnr,.age,.enc">
-
-      <label for="decryptPassword">Decryption Password</label>
-      <input type="password" id="decryptPassword"
-        placeholder="Enter your password">
-
-      <button id="decryptButton">Decrypt & Download</button>
-      <p id="decryptStatus" class="status" aria-live="polite"></p>
-    </section>
-    
-    <section class="panel">
-      <h2>Open Novel from GitHub Gist</h2>
-    
-      <label for="gistUrl">GitHub Gist URL</label>
-      <input
-        type="url"
-        id="gistUrl"
-        placeholder="https://gist.github.com/username/id"
-      >
-    
-      <label for="gistPassword">Novel Password</label>
-      <input
-        type="password"
-        id="gistPassword"
-        placeholder="Enter decryption password"
-      >
-    
-      <button id="openGistButton">Load & Decrypt Novel</button>
-    
-      <p id="gistStatus" class="status" aria-live="polite"></p>
-    </section>
-
-    <section id="readerSection" class="panel reader-panel" hidden>
-      <div class="reader-header">
+  <main class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-head">
         <div>
-          <span class="reader-label">PRIVATE LIBRARY</span>
-          <h2 id="readerTitle">Your Novel</h2>
+          <div class="eyebrow">আপনার লাইব্রেরি</div>
+          <h2 id="bookTitle">কোনো বই খোলা নেই</h2>
         </div>
-        <button id="closeReader" class="small-button">Close</button>
+        <button id="closeSidebar" class="icon-btn mobile-only" aria-label="বন্ধ করুন">×</button>
       </div>
-    
-      <div class="reader-toolbar">
-        <button id="decreaseFont" class="tool-button">A−</button>
-        <button id="increaseFont" class="tool-button">A+</button>
-        <button id="toggleTheme" class="tool-button">☀ / ☾</button>
-        <button id="fullscreenReader" class="tool-button">⛶</button>
+      <label class="upload-btn" for="fileInput">＋ TXT ফাইল খুলুন</label>
+      <input id="fileInput" type="file" accept=".txt,text/plain">
+      <div class="book-meta" id="bookMeta">একটি UTF-8 TXT ফাইল নির্বাচন করুন। ফাইলটি শুধু আপনার ব্রাউজারেই পড়া হবে।</div>
+      <div class="chapter-tools">
+        <input id="chapterSearch" type="search" placeholder="অধ্যায় খুঁজুন…" aria-label="অধ্যায় খুঁজুন">
       </div>
-    
-      <div class="reading-progress">
-        <div id="readingProgressBar"></div>
-      </div>
-    
-      <article id="novelContent" class="novel-content"></article>
-    
-      <div class="reader-footer">
-        <span id="readingPercentage">0% read</span>
-        <span>Private Reading Session</span>
-      </div>
-    </section>
+      <nav id="chapterList" class="chapter-list" aria-label="অধ্যায় তালিকা"></nav>
+    </aside>
 
-    <footer>
-      <p>🔒 Encryption and decryption happen locally in your browser.</p>
-      <p>AES-256-GCM · PBKDF2 · SHA-256</p>
-    </footer>
+    <section class="reader">
+      <div class="reader-toolbar">
+        <button id="menuBtn" class="icon-btn mobile-only" aria-label="অধ্যায় তালিকা">☰</button>
+        <div class="crumb" id="chapterCount">TXT Reader</div>
+        <div class="toolbar-right">
+          <button id="prevBtn" class="small-btn" disabled>← আগের</button>
+          <button id="nextBtn" class="small-btn" disabled>পরের →</button>
+        </div>
+      </div>
+      <div id="welcome" class="welcome">
+        <div class="welcome-icon">📖</div>
+        <h1>আপনার বই পড়া শুরু করুন</h1>
+        <p>একটি TXT ফাইল খুলুন। অধ্যায়ের শিরোনাম স্বয়ংক্রিয়ভাবে শনাক্ত করার চেষ্টা করা হবে।</p>
+        <label class="upload-btn large" for="fileInput">TXT ফাইল নির্বাচন করুন</label>
+        <p class="hint">সমর্থিত: UTF-8 TXT · কোনো ফাইল সার্ভারে আপলোড হয় না</p>
+      </div>
+      <article id="content" class="content" hidden>
+        <div class="chapter-kicker" id="chapterKicker"></div>
+        <h1 id="chapterTitle"></h1>
+        <div id="chapterBody" class="chapter-body"></div>
+        <div class="bottom-nav">
+          <button id="prevBottom" class="small-btn" disabled>← আগের অধ্যায়</button>
+          <button id="nextBottom" class="small-btn" disabled>পরের অধ্যায় →</button>
+        </div>
+      </article>
+    </section>
   </main>
 
-  <script type="module">
-    import {
-      encryptFile,
-      decryptFile,
-      downloadBlob
-    } from "./assets/js/crypto.js";
-    import { fetchGistFile } from "./assets/js/gist.js";
-
-    const $ = (id) => document.getElementById(id);
-
-    $("encryptButton").addEventListener("click", async () => {
-      const file = $("encryptFile").files[0];
-      const password = $("encryptPassword").value;
-      const status = $("encryptStatus");
-      const button = $("encryptButton");
-
-      if (!file || !password) {
-        status.textContent = "Select a file and enter a password.";
-        status.className = "status error";
-        return;
-      }
-
-      if (password.length < 12) {
-        status.textContent = "Use a password of at least 12 characters.";
-        status.className = "status error";
-        return;
-      }
-
-      button.disabled = true;
-      status.textContent = "Encrypting...";
-      status.className = "status";
-
-      try {
-        const encrypted = await encryptFile(file, password);
-        downloadBlob(encrypted, file.name + ".pnr");
-        status.textContent = "Encryption successful!";
-        status.className = "status success";
-      } catch (error) {
-        status.textContent = error.message || "Encryption failed.";
-        status.className = "status error";
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    $("decryptButton").addEventListener("click", async () => {
-      const file = $("decryptFile").files[0];
-      const password = $("decryptPassword").value;
-      const status = $("decryptStatus");
-      const button = $("decryptButton");
-
-      if (!file || !password) {
-        status.textContent = "Select an encrypted file and enter its password.";
-        status.className = "status error";
-        return;
-      }
-
-      button.disabled = true;
-      status.textContent = "Decrypting...";
-      status.className = "status";
-
-      try {
-        const decrypted = await decryptFile(file, password);
-        const filename = file.name.endsWith(".pnr")
-          ? file.name.slice(0, -4)
-          : file.name + ".decrypted";
-
-        downloadBlob(decrypted, filename);
-        status.textContent = "Decryption successful!";
-        status.className = "status success";
-      } catch (error) {
-        status.textContent = error.message || "Decryption failed.";
-        status.className = "status error";
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-        
-    const reader = $("readerSection");
-    const novelContent = $("novelContent");
-    
-    let currentFontSize = 19;
-    
-    $("openGistButton").addEventListener("click", async () => {
-      const url = $("gistUrl").value.trim();
-      const password = $("gistPassword").value;
-      const status = $("gistStatus");
-      const button = $("openGistButton");
-    
-      if (!url || !password) {
-        status.textContent = "Enter Gist URL and password.";
-        status.className = "status error";
-        return;
-      }
-    
-      button.disabled = true;
-      status.textContent = "Loading encrypted novel...";
-      status.className = "status";
-    
-      try {
-        const result = await fetchGistFile(url);
-    
-        status.textContent = "Decrypting novel...";
-    
-        const decrypted = await decryptFile(result.blob, password);
-    
-        if (!result.filename.toLowerCase().endsWith(".txt.pnr")) {
-          throw new Error("This reader currently supports encrypted TXT novels only.");
-        }
-    
-        const text = await decrypted.text();
-    
-        if (text.includes("\u0000")) {
-          throw new Error("The decrypted file is not valid text.");
-        }
-    
-        novelContent.textContent = text;
-    
-        $("readerTitle").textContent =
-          result.filename.replace(/\.pnr$/i, "");
-    
-        reader.hidden = false;
-        reader.scrollIntoView({ behavior: "smooth" });
-    
-        $("readingProgressBar").style.width = "0%";
-        $("readingPercentage").textContent = "0% read";
-    
-        status.textContent = "Novel unlocked successfully!";
-        status.className = "status success";
-    
-        $("gistPassword").value = "";
-    
-      } catch (error) {
-        status.textContent = error.message || "Unable to open novel.";
-        status.className = "status error";
-      } finally {
-        button.disabled = false;
-      }
-    });
-    
-    $("increaseFont").addEventListener("click", () => {
-      currentFontSize = Math.min(32, currentFontSize + 1);
-      novelContent.style.fontSize = `${currentFontSize}px`;
-    });
-    
-    $("decreaseFont").addEventListener("click", () => {
-      currentFontSize = Math.max(13, currentFontSize - 1);
-      novelContent.style.fontSize = `${currentFontSize}px`;
-    });
-    
-    $("toggleTheme").addEventListener("click", () => {
-      reader.classList.toggle("reading-dark");
-    });
-    
-    $("closeReader").addEventListener("click", () => {
-      reader.hidden = true;
-      novelContent.textContent = "";
-    });
-    
-    $("fullscreenReader").addEventListener("click", async () => {
-      try {
-        if (!document.fullscreenElement) {
-          await reader.requestFullscreen();
-        } else {
-          await document.exitFullscreen();
-        }
-      } catch {
-        alert("Fullscreen is not available in this browser.");
-      }
-    });
-    
-    novelContent.addEventListener("scroll", () => {
-      const maxScroll =
-        novelContent.scrollHeight - novelContent.clientHeight;
-    
-      const percentage = maxScroll > 0
-        ? Math.round((novelContent.scrollTop / maxScroll) * 100)
-        : 100;
-    
-      $("readingProgressBar").style.width = `${percentage}%`;
-      $("readingPercentage").textContent = `${percentage}% read`;
-    });
-
-
-  </script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
 </body>
 </html>
-
