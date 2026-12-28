@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>Private Novel Reader</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="logo">🔐</div>
+      <h1>Private Novel Reader</h1>
+      <p>Secure file encryption and decryption</p>
+    </header>
+
+    <section class="panel">
+      <h2>Encrypt File</h2>
+      <label for="encryptFile">Select original file</label>
+      <input type="file" id="encryptFile">
+
+      <label for="encryptPassword">Encryption Password</label>
+      <input type="password" id="encryptPassword"
+        placeholder="Enter a strong password">
+
+      <button id="encryptButton">Encrypt & Download</button>
+      <p id="encryptStatus" class="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Decrypt File</h2>
+      <label for="decryptFile">Select encrypted file</label>
+      <input type="file" id="decryptFile" accept=".pnr,.age,.enc">
+
+      <label for="decryptPassword">Decryption Password</label>
+      <input type="password" id="decryptPassword"
+        placeholder="Enter your password">
+
+      <button id="decryptButton">Decrypt & Download</button>
+      <p id="decryptStatus" class="status" aria-live="polite"></p>
+    </section>
+
+    <footer>
+      <p>🔒 Encryption and decryption happen locally in your browser.</p>
+      <p>AES-256-GCM · PBKDF2 · SHA-256</p>
+    </footer>
+  </main>
+
+  <script type="module">
+    import {
+      encryptFile,
+      decryptFile,
+      downloadBlob
+    } from "./assets/js/crypto.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    $("encryptButton").addEventListener("click", async () => {
+      const file = $("encryptFile").files[0];
+      const password = $("encryptPassword").value;
+      const status = $("encryptStatus");
+      const button = $("encryptButton");
+
+      if (!file || !password) {
+        status.textContent = "Select a file and enter a password.";
+        status.className = "status error";
+        return;
+      }
+
+      if (password.length < 12) {
+        status.textContent = "Use a password of at least 12 characters.";
+        status.className = "status error";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Encrypting...";
+      status.className = "status";
+
+      try {
+        const encrypted = await encryptFile(file, password);
+        downloadBlob(encrypted, file.name + ".pnr");
+        status.textContent = "Encryption successful!";
+        status.className = "status success";
+      } catch (error) {
+        status.textContent = error.message || "Encryption failed.";
+        status.className = "status error";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("decryptButton").addEventListener("click", async () => {
+      const file = $("decryptFile").files[0];
+      const password = $("decryptPassword").value;
+      const status = $("decryptStatus");
+      const button = $("decryptButton");
+
+      if (!file || !password) {
+        status.textContent = "Select an encrypted file and enter its password.";
+        status.className = "status error";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Decrypting...";
+      status.className = "status";
+
+      try {
+        const decrypted = await decryptFile(file, password);
+        const filename = file.name.endsWith(".pnr")
+          ? file.name.slice(0, -4)
+          : file.name + ".decrypted";
+
+        downloadBlob(decrypted, filename);
+        status.textContent = "Decryption successful!";
+        status.className = "status success";
+      } catch (error) {
+        status.textContent = error.message || "Decryption failed.";
+        status.className = "status error";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
+
