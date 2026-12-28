@@ -8,10 +8,7 @@ export async function fetchGistFile(gistUrl) {
     throw new Error("Invalid Gist URL.");
   }
 
-  if (
-    url.hostname !== "gist.github.com" ||
-    url.protocol !== "https:"
-  ) {
+  if (url.hostname !== "gist.github.com" || url.protocol !== "https:") {
     throw new Error("Please enter a valid GitHub Gist URL.");
   }
 
@@ -23,10 +20,8 @@ export async function fetchGistFile(gistUrl) {
     throw new Error("Could not identify the Gist ID.");
   }
 
-  const gistId = match[1];
-
   const response = await fetch(
-    `https://api.github.com/gists/${gistId}`,
+    `https://api.github.com/gists/${match[1]}`,
     {
       headers: {
         Accept: "application/vnd.github+json"
@@ -39,15 +34,17 @@ export async function fetchGistFile(gistUrl) {
   }
 
   const gist = await response.json();
-
   const files = Object.values(gist.files || {});
 
-  const encryptedFile = files.find(file =>
-    file.filename.toLowerCase().endsWith(".pnr")
-  );
+  const encryptedFile = files.find(file => {
+    const name = file.filename.toLowerCase();
+    return name.endsWith(".pnr") || name.endsWith(".pnr.b64");
+  });
 
   if (!encryptedFile || !encryptedFile.raw_url) {
-    throw new Error("No encrypted .pnr file found.");
+    throw new Error(
+      "No .pnr or .pnr.b64 encrypted file found in this Gist."
+    );
   }
 
   const fileResponse = await fetch(encryptedFile.raw_url);
@@ -56,31 +53,35 @@ export async function fetchGistFile(gistUrl) {
     throw new Error("Could not download encrypted file.");
   }
 
-  // Gist content is Base64 text
-  const base64Text = (await fileResponse.text()).replace(/\s/g, "");
+  let blob;
 
-  let binary;
+  if (encryptedFile.filename.toLowerCase().endsWith(".b64")) {
+    const base64 = (await fileResponse.text()).replace(/\s/g, "");
 
-  try {
-    binary = atob(base64Text);
-  } catch {
-    throw new Error("Invalid Base64 encrypted file.");
+    let binary;
+
+    try {
+      binary = atob(base64);
+    } catch {
+      throw new Error("Invalid Base64 file.");
+    }
+
+    const bytes = new Uint8Array(binary.length);
+
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+
+    blob = new Blob([bytes], {
+      type: "application/octet-stream"
+    });
+  } else {
+    blob = await fileResponse.blob();
   }
-
-  const bytes = new Uint8Array(binary.length);
-
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-
-  const blob = new Blob(
-    [bytes],
-    { type: "application/octet-stream" }
-  );
 
   return {
     blob,
-    filename: encryptedFile.filename,
+    filename: encryptedFile.filename.replace(/\.b64$/i, ""),
     description: gist.description || ""
   };
 }
